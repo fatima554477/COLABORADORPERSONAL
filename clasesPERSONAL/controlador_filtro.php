@@ -45,7 +45,7 @@ $TOTAL = isset($_POST["TOTAL"])?$_POST["TOTAL"]:"";
 $ULTIMO_DIA = isset($_POST["ULTIMO_DIA"])?$_POST["ULTIMO_DIA"]:""; 
 $OBSERVACIONES_PERSONAL = isset($_POST["OBSERVACIONES_PERSONAL"])?$_POST["OBSERVACIONES_PERSONAL"]:""; 
 $PERSONAL_FECHA_ULTIMA_CARGA = isset($_POST["PERSONAL_FECHA_ULTIMA_CARGA"])?$_POST["PERSONAL_FECHA_ULTIMA_CARGA"]:""; 
-$hDatosPERSONAL = isset($_POST["hDatosPERSONAL"])?$_POST["hDatosPERSONAL"]:""; 
+
 
 $per_page=intval($_POST["per_page"]);
 	$campos="*";
@@ -78,8 +78,19 @@ $per_page=intval($_POST["per_page"]);
 	"query"=>$query,
 	"offset"=>$offset);
 	//consulta principal para recuperar los datos
-	$datos=$database->getData($tables,$campos,$search);
-	$countAll=$database->getCounter();
+      $datosQuery=$database->getData($tables,$campos,$search);
+        $datos = array();
+        if (is_object($datosQuery) && method_exists($datosQuery, 'fetch_assoc')) {
+                while ($fila = $datosQuery->fetch_assoc()) {
+                        $datos[] = $fila;
+                }
+                if (method_exists($datosQuery, 'free')) {
+                        $datosQuery->free();
+                }
+        } elseif (is_array($datosQuery)) {
+                $datos = $datosQuery;
+        }
+        $countAll=$database->getCounter();
 	$row = $countAll;
 	
 	if ($row>0){
